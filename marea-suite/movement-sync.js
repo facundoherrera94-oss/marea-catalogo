@@ -1,0 +1,14 @@
+(function(){'use strict';
+let running=false,entries=[],errors=[],generalError='';
+const section=document.createElement('section');section.className='sync-panel';section.style.cssText='margin:12px auto;padding:14px;max-width:700px;background:white;border-radius:12px;width:calc(100% - 24px)';
+section.innerHTML='<h3 style="margin:0 0 8px">Conexión con la planilla</h3><p id="sheetStatus" role="status">Consultando confirmaciones…</p><button id="sheetRetry" type="button">Sincronizar ahora</button><p style="font-size:12px">Cada movimiento se conserva en Marea. Solo aparece como confirmado cuando Google responde que lo guardó. Este historial muestra las cargas hechas en esta aplicación.</p><details><summary>Ver confirmaciones de envío</summary><div id="sheetDetails"></div></details>';
+(document.querySelector('.side')||document.body).append(section);
+const status=section.querySelector('#sheetStatus'),button=section.querySelector('#sheetRetry'),details=section.querySelector('#sheetDetails');
+function paint(){
+ const local=getQueue(),byId=new Map(entries.map(e=>[e.id,e])),byError=new Map(errors.map(e=>[e.id,e.error]));let confirmed=0,pending=0,failed=0;details.replaceChildren();
+ for(const m of [...local].reverse()){const e=byId.get(m.id),error=byError.get(m.id)||e?.error;const state=error?'error':e?.status||'pending';if(state==='confirmed')confirmed++;else if(state==='error')failed++;else pending++;const p=document.createElement('p');p.style.cssText='font-size:12px;border-top:1px solid #eee;padding-top:8px';p.textContent=m.fecha+' · '+(m.descripcion||m.categoria)+' · '+(state==='confirmed'?'✓ Confirmado en planilla':state==='error'?'Revisar: '+error:'Pendiente de confirmación')+(e?.warning?' · '+e.warning:'');details.append(p)}
+ status.textContent=running?'Enviando y esperando confirmación de Google…':generalError||`${confirmed} confirmados · ${pending} pendientes · ${failed} para revisar`;button.disabled=running;
+}
+async function sync(run=true){if(running)return;running=true;generalError='';paint();try{if(run)await top.MareaCloud.save();const r=await fetch('/api/control/movements',{method:run?'POST':'GET',headers:{'Content-Type':'application/json'},...(run?{body:JSON.stringify({action:'run'})}:{}),cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error||'No se pudo consultar Google.');entries=d.entries;errors=d.errors||[];if(run&&!errors.length&&entries.some(e=>e.status==='pending'))setTimeout(()=>sync(),1000);}catch(e){generalError=e.message||'Sin conexión. Se conservan los movimientos pendientes.';}finally{running=false;paint()}}
+syncQueue=async function(){await sync()};button.onclick=()=>sync();window.addEventListener('online',()=>sync());window.addEventListener('marea-cloud-updated',()=>{paintPend();sync(false)});setInterval(()=>sync(),30000);sync(false);
+})();

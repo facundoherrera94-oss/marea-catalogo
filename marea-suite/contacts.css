@@ -1,0 +1,46 @@
+.contacts section,.contacts form,.ct-search{display:grid;gap:12px;margin:18px 0}
+.contacts section,.contacts>form{padding:18px;background:#fffdf9;border:1px solid #d8ded2;border-radius:12px}
+.contacts form{max-width:650px}.contacts label{display:grid;gap:6px;font-size:14px}
+.contacts input,.contacts textarea{font:inherit;padding:10px;border:1px solid #afbcaf;border-radius:7px;color:#243e32;background:white;min-width:0}
+.ct-search{max-width:480px}.ct-scroll{overflow:auto}.contacts table{border-collapse:collapse;width:100%;background:#fffdf8;font-size:16px}
+.contacts td,.contacts th{text-align:left;padding:12px;border-bottom:1px solid #d7ded6}
+.contacts th{font-size:14px;color:#465b4c;background:#eaf0e8}.contacts td button,.ct-history>div>div button{border:0;padding:0;text-align:left;font-weight:650;background:none}
+.contacts td img{width:36px;height:36px;object-fit:cover;border-radius:5px;vertical-align:middle;margin-right:8px}
+.contacts footer,.ct-actions,.ct-gallery{display:flex;gap:8px;flex-wrap:wrap}.contacts footer{margin:16px 0}
+.ct-gallery img{height:84px;width:100px;object-fit:cover;border-radius:6px}
+.ct-history>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid #d7ded6}
+@media(max-width:600px){.contacts td,.contacts th{padding:9px 5px}.contacts td{font-size:14px}.contacts small{font-size:13px}.ct-actions{justify-content:flex-end}.contacts input,.contacts textarea{font-size:16px}}
+
+.ct-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px;align-items:start}
+.contacts .ct-board section{margin:0;padding:12px;min-width:0;background:#edf2ec}
+.ct-board article{display:grid;gap:7px;padding:10px;background:white;border-radius:8px;overflow-wrap:anywhere}
+.ct-board article button{text-align:left;border:0;padding:0;font-weight:650}
+.ct-board select{width:100%;min-height:38px;font:inherit;border:1px solid #afbcaf;border-radius:6px;color:#243e32;background:white}
+@media(max-width:850px){.ct-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.ct-board{grid-template-columns:1fr}}
+
+#nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ct-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:12px}
+.contacts .ct-folder{display:grid;align-content:start;gap:8px;min-height:100px;text-align:left;padding:15px;border-radius:10px;background:#fffdf8;overflow-wrap:anywhere}
+.ct-folder:before{content:"";width:32px;height:22px;background:#c39a62;clip-path:polygon(0 0,40% 0,50% 16%,100% 16%,100% 100%,0 100%);border-radius:3px}
+.contacts .ct-folder:hover,.contacts .ct-folder:focus-visible{background:#f4f1e7;border-color:#977448}
+.ct-path,.ct-gallery>div{display:flex;gap:8px;flex-wrap:wrap}.ct-path{margin-top:12px}.ct-gallery>div{flex-direction:column;max-width:195px}
+.contacts select{max-width:100%;font:inherit;padding:6px;background:white;color:#243e32;border:1px solid #afbcaf;border-radius:6px}
+.contacts .ct-history>div{flex-wrap:wrap}.contacts .ct-history>div>div{flex:1 1 160px}
+.ct-log:empty{display:none}.ct-folder small{font-size:14px}
+@media(max-width:520px){.ct-folders{grid-template-columns:repeat(2,minmax(0,1fr))}#nav button{min-width:0;padding:5px 1px}.ct-board{grid-template-columns:1fr}.contacts .desk-heading{flex-wrap:wrap}}
+dialog.ct-import{box-sizing:border-box;margin:auto;width:min(490px,95vw);max-height:92dvh;overflow:auto;background:#fffdf9;color:#193e36;border:0;border-radius:16px;padding:20px;font:16px system-ui}
+.ct-import::backdrop{background:#102e2966}
+.ct-import form{margin:0;grid-template-columns:minmax(0,1fr)}
+.ct-import [hidden]{display:none}
+.ct-import h2{margin:0;font-size:21px}
+.ct-import :is(input,select,textarea){box-sizing:border-box;width:100%;font-size:16px}
+.ct-import :is(select,button){border:1px solid #afbcaf;border-radius:8px;padding:10px;background:white;color:#193e36}
+.ct-import .desk-primary{background:#13403e;color:white;border-color:#13403e;font-weight:600}
+.ct-import small,.ct-match{font-size:14px;color:#476356}
+.ct-preview>div{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ct-preview span{flex:1;overflow-wrap:anywhere;font-size:14px}
+.ct-preview img{width:48px;height:48px;object-fit:cover;border-radius:6px}
+.ct-import [role=status]{color:#893f1b}
+.ct-import :empty:is(.ct-preview,.ct-match,[role=status]){display:none}
+.contacts section a{color:#125549;overflow-wrap:anywhere}
