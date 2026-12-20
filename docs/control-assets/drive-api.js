@@ -4,7 +4,7 @@
 (function(){'use strict';
 const KEY='marea_drive_conexion';
 const native=window.localStorage;
-let conexion=null,conocida;
+let conexion=null,conocida,conocidaCat='';
 
 // 1) ¿Llegó por el enlace privado? (#conexion=…&clave=…)
 try{
@@ -64,7 +64,7 @@ function pedirConexion(motivo){
 async function llamar(accion,datos,con=conexion){
   let r;
   try{
-    if(accion==='cargar'||accion==='ping'){
+    if(['cargar','ping','catalogo','catalogo_historial'].includes(accion)){
       const q=new URLSearchParams({accion,clave:con.clave,...datos});
       r=await fetch(con.url+'?'+q,{cache:'no-store'});
     }else{
@@ -79,21 +79,21 @@ function base64(blob){return new Promise((ok,mal)=>{const fr=new FileReader();fr
 const respuesta=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
 
 let yaListo=false;ready.then(()=>{yaListo=true});
-async function api(path,init={}){
+async function api(path,init={},query=''){
   await ready;
-  try{const r=await api2(path,init);if(r.status===401)pedirConexion('La clave no es correcta. Copiala de nuevo del documento ABRIR MAREA.');return r}
+  try{const r=await api2(path,init,query);if(r.status===401)pedirConexion('La clave no es correcta. Copiala de nuevo del documento ABRIR MAREA.');return r}
   catch(e){
-    if(path==='/api/control'&&!(await verificar()))pedirConexion('No pudimos comunicarnos con tu Drive. Revisá la dirección: tiene que ser la "URL de la aplicación web" que termina en /exec.');
+    if((path==='/api/control'||path==='/api/items')&&!(await verificar()))pedirConexion('No pudimos comunicarnos con tu Drive. Revisá la dirección: tiene que ser la "URL de la aplicación web" que termina en /exec.');
     throw e;
   }
 }
-async function api2(path,init){
+async function api2(path,init,query=''){
   const metodo=(init.method||'GET').toUpperCase();
   let out;
   if(path==='/api/control'){
     if(metodo==='GET'){
-      out=await llamar('cargar',conocida===undefined?{}:{revision:String(conocida)});
-      if(out.status===200)conocida=out.body.revision;
+      out=await llamar('cargar',conocida===undefined?{}:{revision:String(conocida),catalogo:conocidaCat});
+      if(out.status===200){conocida=out.body.revision;conocidaCat=out.body.catalogUpdatedAt||''}
     }else{
       const b=JSON.parse(init.body);
       out=await llamar('guardar',{revision:b.revision,data:b.data});
@@ -104,6 +104,14 @@ async function api2(path,init){
   }else if(path==='/api/control/fotos'||path==='/api/control/adjuntos'){
     const b=init.body;
     out=await llamar('subir',{tipo:path.endsWith('fotos')?'foto':'archivo',nombre:b.name||'',mime:b.type||'',contenido:await base64(b)});
+  }else if(path==='/api/items'){
+    out=metodo==='GET'?await llamar('catalogo',{}):await llamar('catalogo_guardar',JSON.parse(init.body));
+  }else if(path==='/api/items/import'){
+    out=await llamar('catalogo_importar',JSON.parse(init.body));
+  }else if(path==='/api/history'){
+    out=await llamar('catalogo_historial',{id:new URLSearchParams(query).get('id')||''});
+  }else if(path==='/api/auto-prices'){
+    out=await llamar('precios_auto',metodo==='POST'?JSON.parse(init.body||'{}'):{maximo:0});
   }else{
     out={status:404,body:{error:'Función no disponible en esta versión.'}};
   }
@@ -114,7 +122,7 @@ const originalFetch=window.fetch.bind(window);
 window.fetch=function(input,init){
   const url=typeof input==='string'?input:(input&&input.url)||'';
   const path=url.startsWith(location.origin)?url.slice(location.origin.length):url;
-  if(path.startsWith('/api/'))return api(path.split('?')[0],init);
+  if(path.startsWith('/api/'))return api(path.split('?')[0],init,path.split('?')[1]||'');
   return originalFetch(input,init);
 };
 

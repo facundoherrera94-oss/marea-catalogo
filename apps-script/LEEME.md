@@ -35,3 +35,18 @@ Hacé todos estos pasos con la cuenta de MAREA. Lo más fácil es abrir una **ve
    en cada computadora o celular donde quieras usar MAREA.
 
 Nadie más puede entrar sin ese enlace: no lo compartas.
+
+## Actualizar el programa (cuando haya una versión nueva)
+
+1. Abrí el proyecto **MAREA Drive** en https://script.google.com con la cuenta de MAREA.
+2. En `Código.gs`: **Ctrl+A** y pegá el código nuevo encima. Guardá.
+3. **Implementar → Gestionar implementaciones → ✏️**. En "Versión" elegí **Nueva versión** → **Implementar**.
+   La dirección no cambia.
+4. En la lista de funciones elegí **configurar** y tocá **▶ Ejecutar**. Si Google pide permisos nuevos, aceptalos.
+
+## Catálogo central
+
+Está en la página MAREA, botón **Catálogo central** (o agregando `catalogo/` a la dirección).
+La primera vez: en el sitio anterior, Catálogo central → **Exportar → Artículos en JSON**;
+en el catálogo nuevo → **Importar respaldo** y elegí ese archivo.
+Los precios con enlace a Roberto Gentile y "Actualizar el precio solo" marcado se actualizan todos los días a la mañana.

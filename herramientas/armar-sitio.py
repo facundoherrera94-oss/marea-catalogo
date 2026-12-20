@@ -14,7 +14,6 @@ RAIZ = Path(__file__).resolve().parent.parent
 ORIGEN, EXTRA, DESTINO = RAIZ / 'marea-suite', RAIZ / 'sitio-extra', RAIZ / 'docs'
 PRE = sys.argv[1] if len(sys.argv) > 1 else '/marea-catalogo/'
 ASSETS = PRE + 'control-assets/'
-ORIGINAL = 'https://marea-catalogo-central.facundo-herrera-94.chatgpt.site/'
 
 
 def cambiar(texto, cambios, archivo):
@@ -33,6 +32,7 @@ for f in ORIGEN.iterdir():
 for f in EXTRA.iterdir():
     shutil.copy2(f, DESTINO / 'control-assets' / f.name)
 a = DESTINO / 'control-assets'
+shutil.copytree(RAIZ / 'catalogo', DESTINO / 'catalogo')
 
 # Página principal (antes /control)
 t = (a / 'control.html').read_text()
@@ -40,7 +40,7 @@ t = cambiar(t, [
     ('<script defer src="/control-assets/install.js',
      '<script src="/control-assets/drive-api.js"></script><script defer src="/control-assets/install.js'),
     ('<a href="/" target="_blank">Catálogo central ↗</a>',
-     f'<a href="{ORIGINAL}" target="_blank" title="Sitio anterior, disponible hasta el 31/12">Catálogo central ↗</a>'),
+     f'<a href="{PRE}catalogo/" target="_blank">Catálogo central ↗</a>'),
 ], 'control.html')
 t = t.replace('/control-assets/', ASSETS)
 (DESTINO / 'index.html').write_text(t)
@@ -54,6 +54,7 @@ t = cambiar(t, [
     ("const cat=values.marea_catalogo;values={...b.data,marea_catalogo:cat};",
      "const cat=values.marea_catalogo??b.data.marea_catalogo;values={...b.data};if(cat!==undefined)values.marea_catalogo=cat;"),
     ("'Guardado en línea · '+new Date", "'Guardado en tu Drive · '+new Date"),
+    ("status('Guardado en línea · datos actualizados')", "status('Guardado en tu Drive · datos actualizados')"),
 ], 'cloud.js')
 (a / 'cloud.js').write_text(t)
 
