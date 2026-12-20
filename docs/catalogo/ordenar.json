@@ -1,0 +1,203 @@
+{
+ "nombre": "Ordenar el catálogo (repetidos, categorías y opciones sin precio)",
+ "cambios": [
+  {
+   "code": "MA-484AB52E",
+   "cambios": {
+    "archived": true
+   }
+  },
+  {
+   "code": "100011",
+   "cambios": {
+    "archived": true
+   }
+  },
+  {
+   "code": "LEGACY-100011",
+   "cambios": {
+    "archived": true
+   }
+  },
+  {
+   "code": "100132",
+   "cambios": {
+    "archived": true
+   }
+  },
+  {
+   "code": "MA-3A5C5F6A",
+   "cambios": {
+    "archived": true
+   }
+  },
+  {
+   "code": "100008",
+   "cambios": {
+    "archived": true
+   }
+  },
+  {
+   "code": "100134",
+   "cambios": {
+    "category": "Herrajes"
+   }
+  },
+  {
+   "code": "100135",
+   "cambios": {
+    "category": "Herrajes"
+   }
+  },
+  {
+   "code": "100137",
+   "cambios": {
+    "category": "Herrajes"
+   }
+  },
+  {
+   "code": "MA-450D68AA",
+   "cambios": {
+    "category": "Herrajes"
+   }
+  },
+  {
+   "code": "100136",
+   "cambios": {
+    "category": "Herrajes"
+   }
+  },
+  {
+   "code": "MA-CA6A2B26",
+   "cambios": {
+    "category": "Herrajes"
+   }
+  },
+  {
+   "code": "MA-6F4E9447",
+   "cambios": {
+    "category": "Herrajes"
+   }
+  },
+  {
+   "code": "100139",
+   "cambios": {
+    "category": "Cantos"
+   }
+  },
+  {
+   "code": "MA-D6EAE265",
+   "cambios": {
+    "category": "Cantos"
+   }
+  },
+  {
+   "code": "MA-79FD56FE",
+   "cambios": {
+    "category": "Cantos"
+   }
+  },
+  {
+   "code": "MA-53D18815",
+   "cambios": {
+    "category": "Placas y tableros"
+   }
+  },
+  {
+   "code": "MA-B99CBE7C",
+   "cambios": {
+    "category": "Placas y tableros"
+   }
+  },
+  {
+   "code": "100076",
+   "cambios": {
+    "category": "Placas y tableros"
+   }
+  },
+  {
+   "code": "100078",
+   "cambios": {
+    "category": "Placas y tableros"
+   }
+  },
+  {
+   "code": "MA-3A979E0F",
+   "cambios": {
+    "category": "Maderas"
+   }
+  },
+  {
+   "code": "MA-79BD19A9",
+   "cambios": {
+    "category": "Perfiles y metales"
+   }
+  },
+  {
+   "code": "100133",
+   "cambios": {
+    "category": "Perfiles y metales"
+   }
+  },
+  {
+   "code": "MA-8839B9D7",
+   "cambios": {
+    "category": "Pinturas y adhesivos"
+   }
+  },
+  {
+   "code": "MA-B32F2429",
+   "cambios": {
+    "category": "Servicios y mano de obra"
+   }
+  },
+  {
+   "code": "MA-DA870D4F",
+   "cambios": {
+    "category": "Servicios y mano de obra"
+   }
+  },
+  {
+   "code": "MA-A9430D55",
+   "cambios": {
+    "category": "Servicios y mano de obra"
+   }
+  },
+  {
+   "code": "100138",
+   "cambios": {
+    "category": "Servicios y mano de obra"
+   }
+  },
+  {
+   "code": "100130",
+   "cambios": {
+    "category": "Aberturas"
+   }
+  },
+  {
+   "code": "100131",
+   "cambios": {
+    "category": "Aberturas"
+   }
+  },
+  {
+   "code": "LEGACY-100129",
+   "cambios": {
+    "category": "Aberturas"
+   }
+  },
+  {
+   "code": "100040",
+   "cambios": {
+    "price": 0
+   }
+  },
+  {
+   "code": "100054",
+   "cambios": {
+    "price": 0
+   }
+  }
+ ]
+}

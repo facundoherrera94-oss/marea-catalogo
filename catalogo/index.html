@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marea · Catálogo central</title>
+<meta name="theme-color" content="#13403e">
+<link rel="icon" type="image/png" href="../control-assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="../control-assets/drive-api.js"></script>
+<link rel="stylesheet" href="catalogo.css">
+</head>
+<body>
+<aside class="side">
+  <div class="brand"><span class="wave">≈</span><div><b>marea</b><small>CATÁLOGO CENTRAL</small></div></div>
+  <p class="side-label">TU BASE DE TRABAJO</p>
+  <button class="side-item" data-filtro="Todos">Todos los artículos <span id="cTodos"></span></button>
+  <button class="side-item" data-filtro="Favoritos">☆ Favoritos <span id="cFav"></span></button>
+  <p class="side-label">CATEGORÍAS</p>
+  <div id="categorias"></div>
+  <button class="side-item" data-filtro="Archivados">Archivados <span id="cArch"></span></button>
+  <a class="side-link" href="../">← Abrir Marea Control</a>
+</aside>
+
+<main>
+  <header class="top"><span>Marea / Materiales y precios</span><span id="estado" class="estado">Cargando…</span></header>
+  <section class="hero">
+    <div><p class="eyebrow">TODO LO QUE USÁS, EN UN SOLO LUGAR</p><h1>Tu catálogo, ordenado.</h1><p class="muted">Materiales, herrajes e insumos. Los precios que cambies acá se usan en los presupuestos de Marea Control.</p></div>
+    <button class="primary" id="nuevo">+ Nuevo artículo</button>
+  </section>
+
+  <section class="auto" id="plan" hidden><div><b id="planTitulo"></b><p class="muted" id="planTexto"></p></div><button class="primary" id="planBtn">Aplicar cambios</button></section>
+  <section class="auto">
+    <div><b>Actualización automática de precios</b><p class="muted" id="autoTexto">Todos los días a la mañana se consultan los artículos con enlace a Roberto Gentile.</p></div>
+    <div class="auto-acciones"><button id="activarTodos" hidden></button><button id="autoBtn">Consultar precios ahora</button></div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><span>Artículos activos</span><b id="sActivos">–</b></div>
+    <div class="stat"><span>Sin precio</span><b id="sSinPrecio">–</b></div>
+    <div class="stat"><span>Precios por verificar</span><b id="sVerificar">–</b><small class="muted">Sin revisión o hace más de 30 días</small></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2 id="titulo">Catálogo de artículos</h2><span id="cantidad" class="pill"></span>
+      <div class="acciones">
+        <button class="link" id="importar">Importar respaldo</button>
+        <button class="link" id="exportarJson">Exportar JSON</button>
+        <button class="link" id="exportarCsv">Exportar CSV</button>
+        <input type="file" id="archivo" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <div class="filtros">
+      <input id="buscar" type="search" placeholder="Buscar por nombre, código, material o proveedor…">
+      <select id="proveedor"><option value="">Todos los proveedores</option></select>
+      <select id="orden"><option value="name">Nombre: A–Z</option><option value="code">Código</option><option value="updated">Últimos cambios</option></select>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-tab="Todos" class="on">Todos</button><button data-tab="Favoritos">Favoritos</button><button data-tab="Sin precio">Sin precio</button><button data-tab="Por verificar">Por verificar</button><button data-tab="Archivados">Archivados</button>
+    </div>
+    <table>
+      <thead><tr><th></th><th>Artículo</th><th>Categoría / Proveedor</th><th class="der">Precio</th><th>Estado del precio</th></tr></thead>
+      <tbody id="lista"></tbody>
+    </table>
+    <div class="paginas" id="paginas"></div>
+  </section>
+</main>
+
+<dialog id="ficha">
+  <form id="form" method="dialog">
+    <header><h2 id="fichaTitulo">Artículo</h2><button type="button" class="x" id="cerrar" aria-label="Cerrar">✕</button></header>
+    <div class="grid">
+      <label class="ancho">Nombre<input name="name" required></label>
+      <label>Código<input name="code" placeholder="Se completa solo"></label>
+      <label>Categoría<input name="category" list="listaCategorias"></label>
+      <label>Precio<input name="price" inputmode="decimal" placeholder="Sin precio"></label>
+      <label>Moneda<select name="currency"><option>ARS</option><option>USD</option></select></label>
+      <label>Unidad<input name="unit" list="listaUnidades"></label>
+      <label>Presentación<input name="presentation"></label>
+      <label>Proveedor<input name="supplier" list="listaProveedores"></label>
+      <label>IVA<input name="tax"></label>
+      <label class="ancho">Enlace del proveedor<input name="url" type="url" placeholder="https://"></label>
+      <label class="check"><input type="checkbox" name="autoPrice"> Actualizar el precio solo desde el enlace</label>
+      <label>Multiplicar precio del proveedor por<input name="priceFactor" inputmode="decimal" placeholder="1"></label>
+      <label>Marca<input name="brand"></label>
+      <label>Material<input name="material"></label>
+      <label>Color<input name="color"></label>
+      <label>Medidas<input name="dimensions"></label>
+      <label class="ancho">Descripción<textarea name="description" rows="2"></textarea></label>
+      <label class="ancho">Notas<textarea name="notes" rows="2"></textarea></label>
+      <label class="check"><input type="checkbox" name="favorite"> Favorito</label>
+      <label class="check"><input type="checkbox" name="archived"> Archivado (no aparece en presupuestos nuevos)</label>
+      <label class="check ancho"><input type="checkbox" name="verify"> Marcar el precio como verificado hoy</label>
+    </div>
+    <section id="historialCaja"><h3>Historial de precios</h3><div id="historial" class="muted"></div></section>
+    <p id="fichaError" class="error"></p>
+    <footer><button type="button" id="cancelar">Cancelar</button><button class="primary" id="guardar">Guardar</button></footer>
+  </form>
+</dialog>
+<datalist id="listaCategorias"></datalist><datalist id="listaUnidades"></datalist><datalist id="listaProveedores"></datalist>
+<div id="aviso" class="aviso" hidden></div>
+<script src="catalogo.js"></script>
+</body>
+</html>
