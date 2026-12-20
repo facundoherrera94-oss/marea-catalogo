@@ -78,7 +78,7 @@ function atender_(p) {
   switch (p.accion) {
     case 'cargar': return cargar_(p);
     case 'guardar': return guardar_(p);
-    case 'movimientos': return movimientos_(p.correr === true || p.correr === 'true');
+    case 'movimientos': return movimientos_(p.correr === true || p.correr === 'true', p.cola);
     case 'subir': return subir_(p);
     case 'ping': return { status: 200, body: { ok: true } };
     case 'catalogo': return { status: 200, body: { items: leerCatalogo_().items, updatedAt: props.getProperty('CATALOGO') || '' } };
@@ -141,12 +141,18 @@ function respaldoDelDia_(archivo) {
 }
 
 // ───────── movimientos → planilla ─────────
-function movimientos_(correr) {
-  const archivo = archivoDatos_();
-  const data = archivo ? JSON.parse(archivo.getBlob().getDataAsString() || '{}') : {};
+function movimientos_(correr, colaDelNavegador) {
   let cola = [];
-  try { cola = JSON.parse(data.marea_movimientos || '[]'); } catch (e) {}
-  const hoja = SpreadsheetApp.openById(PLANILLA_ID).getSheetByName(HOJA_MOVIMIENTOS);
+  if (Array.isArray(colaDelNavegador)) cola = colaDelNavegador;
+  else {
+    const archivo = archivoDatos_();
+    const data = archivo ? JSON.parse(archivo.getBlob().getDataAsString() || '{}') : {};
+    try { cola = JSON.parse(data.marea_movimientos || '[]'); } catch (e) {}
+  }
+  let hoja;
+  try { hoja = SpreadsheetApp.openById(PLANILLA_ID).getSheetByName(HOJA_MOVIMIENTOS); }
+  catch (err) { return { status: 500, body: { error: 'No se pudo abrir la planilla "Control Marea (nuevo)" con la cuenta de MAREA: ' + (err.message || err) + '. Revisá que la planilla esté compartida con esa cuenta como Editor.' } }; }
+  if (!hoja) return { status: 500, body: { error: 'En la planilla no hay una hoja llamada "' + HOJA_MOVIMIENTOS + '".' } };
   const ultima = hoja.getLastRow();
   const enPlanilla = new Set(ultima > 1 ? hoja.getRange(2, 8, ultima - 1, 1).getValues().map(r => String(r[0])) : []);
   const desde = props.getProperty('DESDE') || '';
@@ -165,7 +171,7 @@ function movimientos_(correr) {
         const monto = Number(m.monto) || 0;
         hoja.insertRowBefore(2);
         if (hoja.getLastRow() >= 3) hoja.getRange(3, 1, 1, 9).copyFormatToRange(hoja, 1, 9, 2, 2);
-        hoja.getRange(2, 1, 1, 9).setValues([[new Date(a, mes - 1, d), String(m.fecha).slice(0, 7), tipo, m.categoria || '', m.descripcion || '', m.proveedor || '', monto, m.id,
+        hoja.getRange(2, 1, 1, 9).setValues([[new Date(a, mes - 1, d, 12), String(m.fecha).slice(0, 7), tipo, m.categoria || '', m.descripcion || '', m.proveedor || '', monto, m.id,
           JSON.stringify([m.fecha, tipo, m.categoria || '', m.descripcion || '', m.proveedor || '', monto])]]);
         hoja.getRange(2, 2).setNumberFormat('@').setValue(String(m.fecha).slice(0, 7));
         enPlanilla.add(String(m.id));

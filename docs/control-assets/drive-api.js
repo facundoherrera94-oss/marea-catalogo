@@ -100,7 +100,8 @@ async function api2(path,init,query=''){
       if(out.status===200)conocida=out.body.revision;
     }
   }else if(path==='/api/control/movements'){
-    out=await llamar('movimientos',{correr:metodo==='POST'});
+    let cola;try{cola=JSON.parse(top.MareaCloud.storage.getItem('marea_movimientos')||'[]')}catch{}
+    out=await llamar('movimientos',Array.isArray(cola)?{correr:metodo==='POST',cola}:{correr:metodo==='POST'});
   }else if(path==='/api/control/fotos'||path==='/api/control/adjuntos'){
     const b=init.body;
     out=await llamar('subir',{tipo:path.endsWith('fotos')?'foto':'archivo',nombre:b.name||'',mime:b.type||'',contenido:await base64(b)});
