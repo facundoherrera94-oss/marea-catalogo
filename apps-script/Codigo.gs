@@ -31,9 +31,11 @@ function configurar() {
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'respaldoDiario')) {
     ScriptApp.newTrigger('respaldoDiario').timeBased().everyDays(1).atHour(3).create();
   }
-  const url = ScriptApp.getService().getUrl() || '(implementá la app web primero)';
   const clave = props.getProperty('CLAVE');
-  const enlace = SITIO + '#conexion=' + encodeURIComponent(url) + '&clave=' + clave;
+  let url = props.getProperty('URL_EXEC') || ScriptApp.getService().getUrl() || '';
+  if (!/\/exec$/.test(url)) url = '';
+  // Si todavía no se conoce la dirección /exec, el enlace lleva solo la clave y la página la pide.
+  const enlace = SITIO + (url ? '#conexion=' + encodeURIComponent(url) + '&clave=' + clave : '#clave=' + clave);
   const nombre = 'ABRIR MAREA (enlace privado, no compartir)';
   const viejos = carpeta.getFilesByName(nombre);
   while (viejos.hasNext()) viejos.next().setTrashed(true);
@@ -44,7 +46,7 @@ function configurar() {
   body.appendParagraph('Abrir MAREA Control').setLinkUrl(enlace);
   body.appendParagraph('');
   body.appendParagraph('Si alguna vez te pide los datos a mano:');
-  body.appendParagraph('Dirección de conexión: ' + url);
+  body.appendParagraph('Dirección de conexión: ' + (url || 'la "URL de la aplicación web" que aparece en Implementar → Gestionar implementaciones (termina en /exec)'));
   body.appendParagraph('Clave: ' + clave);
   body.appendParagraph('');
   body.appendParagraph('No compartas este documento: quien tenga el enlace puede ver y cambiar tus datos.');
@@ -64,6 +66,7 @@ function responder_(fn) {
 }
 
 function atender_(p) {
+  try { const u = ScriptApp.getService().getUrl(); if (/\/exec$/.test(u) && props.getProperty('URL_EXEC') !== u) props.setProperty('URL_EXEC', u); } catch (e) {}
   const clave = props.getProperty('CLAVE');
   if (!clave || p.clave !== clave) return { status: 401, body: { error: 'La clave de conexión no es correcta. Volvé a abrir el enlace privado desde tu Drive.' } };
   switch (p.accion) {

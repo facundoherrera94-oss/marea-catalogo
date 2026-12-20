@@ -9,6 +9,11 @@ let conexion=null,conocida;
 // 1) ¿Llegó por el enlace privado? (#conexion=…&clave=…)
 try{
   const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('clave')&&!h.get('conexion')){
+    const previa=JSON.parse(native.getItem(KEY)||'null')||{};
+    native.setItem(KEY,JSON.stringify({url:/\/exec/.test(previa.url||'')?previa.url:'',clave:h.get('clave')}));
+    history.replaceState(null,'',location.pathname+location.search+'#reconectar');
+  }
   if(h.get('conexion')&&h.get('clave')){
     native.setItem(KEY,JSON.stringify({url:h.get('conexion'),clave:h.get('clave')}));
     history.replaceState(null,'',location.pathname+location.search);
@@ -18,20 +23,31 @@ try{
 
 let listo;
 const ready=new Promise(r=>listo=r);
-if(conexion&&conexion.url&&conexion.clave)listo();
-else document.addEventListener('DOMContentLoaded',pedirConexion);
+const pedirDeNuevo=/reconectar/.test(location.hash)||(conexion&&!/\/exec(\?|$)/.test(conexion.url||''));
+if(conexion&&conexion.url&&conexion.clave&&!pedirDeNuevo)listo();
+else document.addEventListener('DOMContentLoaded',()=>pedirConexion());
 
-function pedirConexion(){
+// Si la conexión guardada no responde, volvemos a pedir los datos.
+async function verificar(){
+  try{const r=await llamar('ping',{});if(r.status===200)return true}catch{}
+  return false;
+}
+let pidiendo=false;
+function pedirConexion(motivo){
+  if(pidiendo)return;pidiendo=true;
   const d=document.createElement('dialog');d.id='driveSetup';
   d.innerHTML='<form method="dialog" style="display:flex;flex-direction:column;gap:12px;font:14px system-ui">'
    +'<h2 style="margin:0">Conectar con tu Google Drive</h2>'
    +'<p style="margin:0">Abrí en tu Drive la carpeta <b>MAREA Datos</b> y el documento <b>ABRIR MAREA</b>, y tocá el enlace. '
    +'Si preferís, copiá de ese documento los dos datos acá:</p>'
-   +'<label>Dirección de conexión<input name="url" required placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;padding:8px"></label>'
+   +(motivo?'<p style="margin:0;color:#a33a25">'+motivo+'</p>':'')
+   +'<label>Dirección de conexión (termina en /exec)<input name="url" required pattern="https://script\\.google\\.com/.*/exec"  placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;padding:8px"></label>'
    +'<label>Clave<input name="clave" required style="width:100%;padding:8px"></label>'
    +'<p id="driveSetupError" style="color:#a33a25;margin:0"></p>'
    +'<button style="background:#13403e;color:#fff">Conectar</button></form>';
-  document.body.append(d);d.showModal();
+  document.body.append(d);
+  if(conexion){d.querySelector('[name=clave]').value=conexion.clave||'';if(/\/exec(\?|$)/.test(conexion.url||''))d.querySelector('[name=url]').value=conexion.url||''}
+  d.showModal();
   d.addEventListener('cancel',e=>e.preventDefault());
   d.querySelector('form').addEventListener('submit',async e=>{
     e.preventDefault();const f=new FormData(e.target);
@@ -39,7 +55,9 @@ function pedirConexion(){
     const err=d.querySelector('#driveSetupError');err.textContent='Probando…';
     try{const r=await llamar('ping',{},prueba);if(r.status!==200)throw Error(r.body.error);}
     catch(x){err.textContent=x.message||'No se pudo conectar. Revisá los datos.';return}
-    conexion=prueba;native.setItem(KEY,JSON.stringify(prueba));d.close();d.remove();listo();
+    conexion=prueba;native.setItem(KEY,JSON.stringify(prueba));d.close();d.remove();pidiendo=false;
+    if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+    if(yaListo)location.reload();else listo();
   });
 }
 
@@ -60,8 +78,16 @@ async function llamar(accion,datos,con=conexion){
 function base64(blob){return new Promise((ok,mal)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=mal;fr.readAsDataURL(blob)})}
 const respuesta=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
 
+let yaListo=false;ready.then(()=>{yaListo=true});
 async function api(path,init={}){
   await ready;
+  try{const r=await api2(path,init);if(r.status===401)pedirConexion('La clave no es correcta. Copiala de nuevo del documento ABRIR MAREA.');return r}
+  catch(e){
+    if(path==='/api/control'&&!(await verificar()))pedirConexion('No pudimos comunicarnos con tu Drive. Revisá la dirección: tiene que ser la "URL de la aplicación web" que termina en /exec.');
+    throw e;
+  }
+}
+async function api2(path,init){
   const metodo=(init.method||'GET').toUpperCase();
   let out;
   if(path==='/api/control'){
