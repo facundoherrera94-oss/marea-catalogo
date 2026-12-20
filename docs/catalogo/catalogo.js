@@ -32,7 +32,7 @@ function pintar(){
   const auto=items.filter(i=>i.autoPrice&&!i.archived&&/^https?:\/\//.test(i.url||'')).length;
   $('#autoTexto').textContent=auto+' artículos se actualizan solos todos los días desde el enlace del proveedor.';
   const faltan=sinAuto();$('#activarTodos').hidden=!faltan.length;$('#activarTodos').textContent='Activar en '+faltan.length+' artículos con enlace';
-  pintarLista();
+  pintarLista();if(typeof pintarPlan==='function')pintarPlan();
 }
 
 function filtrados(){
@@ -139,6 +139,14 @@ $('#archivo').onchange=async()=>{const f=$('#archivo').files[0];$('#archivo').va
     await cargar();aviso('Listo: '+r.cantidad+' artículos en tu catálogo.')}
   catch(e){alert(e.message);estado('Guardado en tu Google Drive')}};
 
+// ───── cambios preparados (ordenar.json) ─────
+let plan=null;
+function pendientes(){if(!plan)return [];return plan.cambios.map(c=>({c,i:items.find(x=>x.code===c.code)})).filter(({c,i})=>i&&Object.entries(c.cambios).some(([k,v])=>i[k]!==v))}
+function pintarPlan(){const p=pendientes();$('#plan').hidden=!p.length;if(!p.length)return;$('#planTitulo').textContent=plan.nombre;$('#planTexto').textContent=p.length+' artículos para actualizar: se archivan los repetidos, se cambian categorías y las opciones "sin" quedan en $0.'}
+fetch('ordenar.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{plan=j;pintarPlan()}).catch(()=>{});
+$('#planBtn').onclick=async()=>{const p=pendientes();if(!p.length)return;const b=$('#planBtn');b.disabled=true;let n=0;
+  try{for(const {c,i} of p){b.textContent='Aplicando '+(++n)+' de '+p.length+'…';await guardar(Object.assign({},i,c.cambios),false)}aviso('Listo: '+p.length+' artículos actualizados.')}
+  catch(e){aviso(e.message)}finally{b.disabled=false;b.textContent='Aplicar cambios';pintarPlan()}};
 window.addEventListener('focus',()=>{if(!$('#ficha').open)cargar()});
 cargar();
 })();
