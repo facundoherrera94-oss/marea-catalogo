@@ -28,7 +28,7 @@ function configurar() {
   sub_('Respaldos'); sub_('Fotos'); sub_('Adjuntos');
   if (!props.getProperty('CLAVE')) props.setProperty('CLAVE', Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''));
   if (!props.getProperty('DESDE')) props.setProperty('DESDE', new Date().toISOString());
-  SpreadsheetApp.openById(PLANILLA_ID).getSheetByName(HOJA_MOVIMIENTOS); // pide permiso a la planilla
+  const corregidas = corregirFechas(); // arregla fechas corridas un día en la hoja Movimientos
   // Respaldo diario aunque nadie abra la app.
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'respaldoDiario')) {
     ScriptApp.newTrigger('respaldoDiario').timeBased().everyDays(1).atHour(3).create();
@@ -60,6 +60,7 @@ function configurar() {
   DriveApp.getFileById(doc.getId()).moveTo(carpeta);
   Logger.log('Listo. Abrí en tu Drive la carpeta "MAREA Datos" y el documento "' + nombre + '".');
   Logger.log('Enlace: ' + enlace);
+  Logger.log('Fechas corregidas en Movimientos: ' + corregidas);
 }
 
 function doGet(e) { return responder_(() => atender_(e.parameter || {})); }
@@ -342,4 +343,26 @@ function actualizarPrecios_(maximo) {
     return { consultados: lote.length, actualizados, fallas, remaining: pendientes.length - lote.length,
       compatibles: c.items.filter(i => i.autoPrice && !i.archived && /^https?:\/\//.test(i.url || '')).length };
   } finally { lock.releaseLock(); }
+}
+
+// Las fechas se guardaban a medianoche y la planilla está en otra zona horaria,
+// así que algunas aparecían un día antes. Usa la fecha real guardada en MAREA_MOV_DATOS_V6.
+function corregirFechas() {
+  const ss = SpreadsheetApp.openById(PLANILLA_ID), hoja = ss.getSheetByName(HOJA_MOVIMIENTOS);
+  const ultima = hoja.getLastRow();
+  if (ultima < 2) return 0;
+  const tz = ss.getSpreadsheetTimeZone();
+  const filas = hoja.getRange(2, 1, ultima - 1, 9).getValues();
+  let n = 0;
+  const col = filas.map(f => {
+    let real = null;
+    try { const d = JSON.parse(f[8]); if (Array.isArray(d) && /^\d{4}-\d{2}-\d{2}$/.test(d[0])) real = d[0]; } catch (e) {}
+    if (!real || !(f[0] instanceof Date)) return [f[0]];
+    if (Utilities.formatDate(f[0], tz, 'yyyy-MM-dd') === real) return [f[0]];
+    const [a, m, d] = real.split('-').map(Number);
+    n++;
+    return [new Date(a, m - 1, d, 12)];
+  });
+  if (n) hoja.getRange(2, 1, col.length, 1).setValues(col);
+  return n;
 }
