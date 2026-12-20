@@ -1,0 +1,7 @@
+fields.push('loft_mode','loft_clear_height');
+const loftSection=document.createElement('section');
+loftSection.innerHTML='<h2>Baulera</h2><div class="grid"><label>Distribución<select id="loft_mode"><option value="none">Sin baulera</option><option value="continuous">Corrida: divisiones debajo</option><option value="divided">Dividida: divisiones hasta techo</option></select></label><label>Altura libre superior (mm)<input id="loft_clear_height" type="number" min="100" max="2000" step="0.1" required></label></div><p class="note">Altura libre entre la cara superior de la baulera y la cara inferior del techo (sin techo: hasta el alto exterior). La placa tiene el espesor de la estructura. Se redistribuyen los estantes y cajones inferiores; las alturas manuales se validan. Los barrales automáticos quedan debajo de la baulera. Las puertas conservan su altura; no se agregan puertas exclusivas de baulera.</p><p class="note">En varias columnas, la corrida admite interiores abiertos o Classic. Para puertas batientes elegí dividida, manteniendo apoyo para las bisagras superiores. Las placas largas requieren revisar el apoyo y la medida comercial disponible.</p>';
+document.getElementById('columns').closest('section').before(loftSection);
+const previousConstructionState=constructionState;
+constructionState=function(){previousConstructionState();document.getElementById('loft_clear_height').disabled=document.getElementById('loft_mode').value==='none'};
+document.getElementById('loft_mode').addEventListener('change',constructionState);

@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Cantos manuales</title><style>
+body{margin:20px;background:#faf7f1;color:#382f28;font:15px 'Segoe UI',sans-serif}h1{font-size:22px}svg{width:100%;height:310px;background:#fff}button{padding:8px 16px}line{cursor:pointer}label{display:inline-block;margin:4px}footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px}#list{max-height:75px;overflow:auto}</style>
+<h1>Cantos de PVC</h1><p>Hacé clic en cada tramo que lleva PVC. El color azul marca los bordes elegidos.</p>
+<svg viewBox="0 0 560 300" id="plate"></svg><div id="list"></div><footer><output id="total"></output><button id="save" disabled>Guardar cantos</button></footer>
+<script>
+const svg=document.querySelector('svg'),list=document.querySelector('#list'),save=document.querySelector('#save');
+function loadPlate(data){
+ const poly=data.manual_profile,chosen=new Set(data.pvc_indices);
+ const scale=Math.min(490/Math.max(...poly.map(p=>p[0])),240/Math.max(...poly.map(p=>p[1])));
+ const pts=poly.map(([x,y])=>[35+x*scale,267-y*scale]);svg.replaceChildren();list.replaceChildren();
+ function node(type,attrs){const e=document.createElementNS(svg.namespaceURI,type);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);svg.append(e);return e}
+ node('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill:'#eee4d6'});
+ const lengths=poly.map(([x,y],i)=>Math.hypot(x-poly[(i+1)%poly.length][0],y-poly[(i+1)%poly.length][1]));
+ function total(){document.querySelector('#total').textContent='PVC seleccionado · '+([...chosen].reduce((s,i)=>s+lengths[i],0)/1000).toLocaleString('es-AR',{maximumFractionDigits:4})+' m'}
+ pts.forEach(([x1,y1],i)=>{
+  const [x2,y2]=pts[(i+1)%pts.length],attrs={x1,y1,x2,y2};
+  const line=node('line',{...attrs,'stroke-width':4}),hit=node('line',{...attrs,stroke:'transparent','stroke-width':15});
+  const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';
+  label.append(box,' V'+(i+1)+'–V'+((i+1)%pts.length+1));list.append(label);
+  const text=node('text',{x:x1+4,y:y1-5,'font-size':12,'pointer-events':'none'});text.textContent='V'+(i+1);
+  function paint(){box.checked=chosen.has(i);line.setAttribute('stroke',box.checked?'#007c94':'#87796e');total()}
+  function toggle(){chosen.has(i)?chosen.delete(i):chosen.add(i);paint()}
+  box.onchange=toggle;hit.onclick=toggle;paint();
+ });save.disabled=false;save.onclick=()=>sketchup.save(JSON.stringify([...chosen]));
+}
+window.addEventListener('DOMContentLoaded',()=>sketchup.ready());
+</script></html>

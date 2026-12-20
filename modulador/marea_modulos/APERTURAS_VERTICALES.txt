@@ -1,0 +1,43 @@
+MAREA 0.20.0 — PUERTAS HACIA ARRIBA / ABAJO
+
+Instalar el RBZ desde el Administrador de extensiones y reiniciar SketchUp.
+
+En la configuración de puertas, elegir Bisagras / apertura:
+- Hacia arriba: bisagras superiores y pistón común.
+- Hacia abajo: bisagras inferiores y pistón de fuerza inversa.
+Se puede elegir uno o dos pistones por hoja. Con dos puertas, ambas usan la dirección indicada.
+La opción está disponible por columna, por espacio configurable y en Completar espacio.
+Para muebles existentes: seleccionar el módulo, Editar módulo, cambiar apertura y Actualizar.
+Las plantillas conservan dirección y cantidad de pistones.
+
+ABRIR Y CERRAR
+Usar Abrir / cerrar frentes y elegir la puerta. 100% representa 90 grados.
+La puerta gira sobre su borde horizontal y el pistón cambia su orientación y extensión,
+manteniendo un extremo fijo y el otro unido a la hoja. La representación no simula fuerzas.
+Las manijas exteriores quedan horizontales: abajo en una hoja elevable, arriba en una abatible.
+Con Gola o perfil L, la reserva queda en el borde de agarre correspondiente.
+
+HERRAJES
+Bisagra cazoleta: copa circular, brazo y base.
+Corredera: tres perfiles escalonados de bajo detalle.
+Pistón: cuerpo, vástago y extremos articulados de bajo detalle.
+Pistones comunes e inversos tienen nombres distintos y la etiqueta Marea · Pistones.
+Los botones Mostrar placas / Mostrar herrajes incluyen esta etiqueta.
+Cada pistón es un componente accesorio; sus elementos gráficos no se cuentan por separado.
+Las piezas se conservan como componentes con material de accesorio para OpenCutList.
+Para actualizar el aspecto de herrajes de módulos anteriores, regenerarlos desde Editar módulo.
+
+ALCANCE
+Son representaciones esquemáticas, no modelos de catálogo Euro/Häfele.
+No se define una fuerza en N ni un código de compra: deben elegirse según peso, dimensiones
+y tabla del fabricante. Las ubicaciones no son cotas de instalación ni mecanizado.
+No se comprueban choques con estantes, paredes u otros herrajes.
+Cerrar los frentes antes de generar el despiece en OpenCutList.
+
+VERIFICACIÓN
+Pruebas Ruby: apertura a 90 grados hacia afuera, pivotes, extremos de pistones,
+cantidades, materiales de configuración, espacios internos y geometría simplificada.
+Pruebas de regresión del generador anterior completadas.
+Interfaz probada en Chromium con el motor Ruby: módulos, espacios y Completar espacio.
+La prueba final en SketchUp 2025 y OpenCutList 7.1.0 debe realizarse en Windows;
+no están disponibles en el entorno de desarrollo.
