@@ -1,0 +1,38 @@
+.desk{margin:0 auto;max-width:1080px;padding:clamp(16px,3vw,36px);color:#263e34}
+.desk-heading,.desk-title,.flow-title{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.desk-heading{padding:8px 0 22px;border-bottom:2px solid #294c3d}
+.desk h1,.flow-title h1{font:500 clamp(26px,4vw,38px)/1.15 Georgia,serif;margin:4px 0}
+.desk small{display:block;color:#52665b;font-size:14px}
+.desk button,.flow-title button{cursor:pointer;font:inherit;border:1px solid #cbd5ca;border-radius:8px;background:#fffdf8;padding:8px 12px;color:#244535}
+.desk .desk-primary,.flow-title button{background:#294b3c;color:white;padding:10px 15px}
+.desk-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+.desk-grid section{background:#fffdf8;border:1px solid #deded3;border-radius:12px;padding:16px;min-width:0}
+.desk-title{margin-bottom:14px}.desk h2{font-size:19px;margin:0}.desk-title button{font-size:14px}
+.desk .desk-entry{display:flex;gap:12px;align-items:center;text-align:left;width:100%;border:0;border-top:1px solid #e2e4d9;border-radius:0;padding:12px 0;overflow-wrap:anywhere}
+.desk-entry strong{font-size:16px}.desk-entry small{margin-top:4px}
+.desk-stamp{flex:none;min-width:56px;color:#315443;font-weight:650}.desk-stamp.urgent{color:#99452c}
+.desk-shortcuts{display:flex;flex-wrap:wrap;gap:8px}
+.flow-title{margin:16px 0 12px}.flow-title h1{font-size:30px}
+[data-marea-view=pipeline] .metrics{margin:10px 0 16px}
+[data-marea-view=pipeline] .tabs{flex-wrap:wrap}
+[data-marea-view=pipeline] .lead{border-left:3px solid #a9bdaf}
+[data-marea-view=pipeline] .flow-next{padding:6px 14px 10px;color:#365847;font-size:14px}
+[data-marea-view=pipeline] .flow-next.late{color:#91422b}
+@media(max-width:680px){.desk-grid{grid-template-columns:1fr;gap:12px}.desk-heading{gap:6px}.desk .desk-primary{font-size:14px}.desk-grid section{padding:12px}}
+.delivery-overview{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;margin:20px 0}
+.delivery-panel{background:#fffdf9;border:1px solid #d8dfd5;border-radius:16px;padding:clamp(14px,2vw,22px);min-width:0}
+.delivery-head,.delivery-nav,.delivery-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.delivery-head{justify-content:space-between;margin-bottom:16px}.delivery-head h2::first-letter{text-transform:uppercase}
+.delivery-nav button{font-size:14px;padding:7px 9px}.delivery-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.delivery-weekday{text-align:center;color:#59665d;font-size:14px;font-weight:600;padding:4px}
+.delivery-overview [data-tone=late]{--ink:#901e29;--wash:#fce5e4;--edge:#b7474c}
+.delivery-overview [data-tone=soon]{--ink:#664700;--wash:#ffefb8;--edge:#b18412}
+.delivery-overview [data-tone=later]{--ink:#225d45;--wash:#e3f1e6;--edge:#478262}
+.delivery-overview [data-tone=done]{--ink:#505957;--wash:#e8ece9;--edge:#7c8782}
+.desk .delivery-day{min-height:44px;padding:5px 2px;display:flex;align-items:center;justify-content:center;gap:3px;background:var(--wash,#faf9f5);color:var(--ink,#37443c);border-color:transparent;font-variant-numeric:tabular-nums}
+.desk .delivery-day[aria-current=date]{border:2px solid #2b4135;font-weight:750}.desk .delivery-day[aria-pressed=true]{outline:2px solid #345e48;outline-offset:-3px;text-decoration:underline}
+.desk .delivery-count{font-size:12px;font-weight:bold;color:inherit;border-bottom:2px solid var(--edge);align-self:flex-end}
+.delivery-legend{margin-top:14px;gap:6px 12px;font-size:14px}.delivery-legend span:before{content:'';display:inline-block;background:var(--edge);width:9px;height:9px;border-radius:50%;margin-right:5px}
+.desk .delivery-row{display:grid;text-align:left;gap:5px;width:100%;margin-top:10px;padding:12px;background:var(--wash);color:var(--ink);border:0;border-left:4px solid var(--edge);overflow-wrap:anywhere}
+.delivery-row span,.delivery-panel p{font-size:15px}.delivery-selection{margin-top:16px;border-top:1px solid #d7dfd6}.delivery-selection h3{font-size:16px;margin:12px 0 6px}
+@media(max-width:720px){.delivery-overview{grid-template-columns:1fr;gap:12px}.delivery-grid{gap:2px}.delivery-panel{padding:12px}.delivery-nav{gap:4px}}

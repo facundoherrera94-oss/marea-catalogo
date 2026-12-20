@@ -1,0 +1,27 @@
+#jobs{width:min(820px,96vw);max-width:96vw;max-height:92dvh;padding:clamp(12px,3vw,26px);color:#263e35;background:#fffcf7}
+#jobs h2,#jobs h3{margin:.4em 0}
+#jobs .job-row,#jobs .job-actions{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin:10px 0}
+#jobs .job-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+#jobs label{display:grid;gap:5px;font-size:14px}
+#jobs input,#jobs select{width:100%;padding:9px;border:1px solid #aab7ae;border-radius:7px;font:inherit;background:white}
+#jobs .month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+#jobs .day{min-height:45px;padding:5px 1px;border-radius:6px}
+#jobs .day small{display:block;font-size:11px}
+#jobs .has-event{background:#e2eee4;border-color:#819988}
+#jobs [aria-pressed=true],#jobs .primary{background:#294c3c;color:white}
+#jobs .job-card{width:100%;text-align:left;margin:4px 0;line-height:1.5}
+#jobs .balance{background:#edf2eb;border-radius:8px;padding:12px;line-height:1.6}
+#jobs .error{color:#983d2a}#jobs form>*{margin-block:12px}
+#jobs .profitGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:14px 0}
+#jobs .profitGrid div,#jobs .profits>*,#jobs #costs{display:grid;gap:7px;padding:13px;border-radius:12px;background:#eef2ec;text-align:left;overflow-wrap:anywhere}
+#jobs .profitGrid strong{font-size:16px}
+#jobs .profitGrid div:last-child{background:#204d43;color:white}
+#jobs .profits{display:grid;gap:8px;margin:12px 0}
+#jobs .profits span{font-size:13px}
+#jobs #choices{max-height:42dvh;overflow:auto}
+#jobs #assign{margin:16px 0}
+#jobs #assign summary{cursor:pointer;font-weight:bold;padding:12px 0}
+#jobs #estimate{margin:14px 0;padding:12px;border:1px solid #b8cabc;border-radius:12px}
+#jobs #estimate summary{font-weight:bold;cursor:pointer}
+#jobs .estimateRows{display:grid;gap:12px;max-height:40dvh;overflow:auto;padding:4px}
+#jobs #variance,#jobs #projection{font-weight:600}
