@@ -1,0 +1,54 @@
+MAREA MÓDULOS 0.20.0 — COMPLETAR ESPACIO
+SketchUp 2025 Windows / OpenCutList 7.1.0
+
+INSTALACIÓN
+Instalar Marea_Modulos_0.20.0.rbz desde el Administrador de extensiones de SketchUp.
+Cerrar y volver a abrir SketchUp para recargar todos los archivos de la extensión.
+
+USO
+1. Salir de la edición interna de grupos/componentes. No hace falta seleccionar un módulo Marea.
+2. Pulsar Completar espacio en la barra Marea o en su menú.
+3. Mirando de frente al mueble, marcar la esquina inferior izquierda del vano libre.
+4. Marcar la esquina inferior derecha a la misma altura.
+5. Marcar el borde superior en el mismo plano frontal, o escribir el alto libre en mm y Enter.
+6. Marcar un punto del límite posterior, o escribir la profundidad libre en mm y Enter.
+7. Elegir Puertas, Cajones o Divisiones y configurar medidas/separaciones.
+8. Revisar la vista frontal, las medidas libres y el trazado sobre el modelo antes de Crear.
+Esc o cerrar la ventana cancela sin crear piezas.
+
+DIVISIONES
+Cantidad de divisiones verticales: 2 produce 3 columnas.
+Cantidad de horizontales: 2 produce 3 filas en cada columna.
+Las verticales son enteras y las horizontales se cortan entre ellas, sin intersecciones.
+El hueco libre descuenta los espesores; la holgura por extremo acorta las piezas para montaje.
+Retiro frontal y posterior reducen la profundidad de las divisiones.
+
+PUERTAS Y CAJONES
+Embutido: los frentes quedan dentro del vano con las luces configuradas.
+Superpuesto: indicar cuánto cubre cada frente hacia afuera desde el borde interior.
+La luz de cada lado se descuenta de esa cobertura.
+Cajones: alturas de frentes de ABAJO hacia ARRIBA. Vacío = iguales.
+Ejemplo *; *; 150: cubiertero superior 150 mm y dos frentes inferiores iguales.
+Configurar espacio para corredera por lado, profundidad, reserva posterior, reserva superior y fondo.
+Bisagras, correderas y manijas mantienen su representación esquemática y etiquetas de accesorios.
+
+EDICIÓN
+Se crea un componente Marea independiente, conservando el mueble dibujado.
+Seleccionarlo y usar Editar módulo para volver a configurar el contenido.
+Abrir / cerrar frentes funciona con las puertas y cajones creados.
+Se mantienen piezas con nombres, materiales y cantos para OpenCutList.
+Las divisiones usan la etiqueta Marea · Divisiones de vano.
+Si cambiás el mueble original, el contenido NO se adapta automáticamente: editá sus medidas o volvé a marcar el espacio.
+Se pueden completar sucesivamente distintos huecos, por ejemplo crear divisiones y después colocar cajones en una columna.
+
+ALCANCE
+Vanos rectangulares verticales; pueden estar girados en planta. No admite vanos inclinados, curvos ni irregulares.
+La herramienta utiliza el espacio indicado: no detecta automáticamente obstáculos dentro de él.
+No crea mecanizados ni selecciona modelos de herrajes desde un catálogo.
+Plantillas de muebles completos no admite este nuevo tipo de contenido en esta versión.
+
+VERIFICACIÓN
+Motor Ruby: sintaxis, 3599 comprobaciones nuevas de divisiones, frentes, cajones, giros y validación.
+Pruebas de regresión de geometría, detalles, redimensionado y bases completadas.
+Interfaz: vista frontal, cotas, bloqueo de campos vacíos y envío de configuración verificados en Chromium.
+La interacción de captura y dibujo superpuesto requiere prueba final en SketchUp 2025, no disponible en el entorno de desarrollo.

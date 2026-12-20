@@ -1,0 +1,38 @@
+MAREA 0.20.0 — L DE MELAMINA Y FAJAS DE CANTO
+
+Instalar el RBZ y reiniciar SketchUp.
+
+CONSTRUCCIÓN Y APOYO
+Parte superior → Dos fajas de canto · frente y atrás.
+Se coloca una faja junto al frente del cuerpo y la otra junto al fondo, entre laterales.
+El ancho configurado se convierte en altura vertical. Ejemplo: 80 mm de alto × 18 mm de profundidad.
+La parte superior de ambas queda a la altura total del módulo para configurar apoyo bajo mesada.
+El interior se calcula por debajo de esa franja para evitar cruces de estantes/divisiones.
+No es una verificación de capacidad de carga de la mesada ni de las uniones.
+
+MANIJAS Y PERFILES DE AGARRE
+Tipo → L de melamina · dos piezas.
+Crea una base horizontal y una faja posterior vertical por cada frente seleccionado.
+El espesor es el de las placas del módulo. Se puede usar material de interiores o de frentes.
+La altura libre de agarre admite 25 o 30 mm y otros valores superiores al espesor de placa.
+La profundidad libre de agarre, desde la parte posterior del frente hasta la faja de la L, es configurable (mínimo 10 mm, inicial 15 mm).
+Las dos piezas son fijas; quedan en la etiqueta Marea · Gola de melamina y se cuentan como placas en OpenCutList.
+Se pueden configurar cantos y ajustes individuales con los controles de piezas existentes.
+
+UBICACIÓN Y MEDIDAS
+En cajoneras se aplica arriba, entre cajones o en ambas posiciones.
+En puertas elevables se coloca invertida, debajo de la hoja.
+Se ajusta el ancho entre los laterales y se reserva el espacio debajo del techo o faja que ocupa el borde de agarre.
+Por eso una faja de canto alta puede hacer que el frente se acorte más que los 25/30 mm indicados.
+La altura configurada para esta L es una luz libre de agarre, no el descuento adicional de la opción Solo reserva.
+Las cajas de cajones se acortan en altura si hace falta, preservando la reserva superior.
+Se comprueba la intersección de las piezas de la L con otras placas del módulo; si hay un cruce se indica la pieza a revisar.
+No se retiran automáticamente estantes, fondos ni laterales que impidan alojar el conjunto.
+En Completar espacio se calculan las piezas del contenido; hay que revisar el mueble externo dibujado por el usuario.
+La opción Gola de melamina · reservar espacio de la versión anterior se conserva.
+
+VALIDACIÓN
+Motor Ruby: fajas de canto 60/80/100 mm, L de melamina 25/30 mm con las variantes de techo,
+puertas, cajones y apertura superior/inferior. Comprobación de cruces entre placas.
+Regresión de manijas, reserva de melamina y controles de ambas interfaces completada.
+Falta la prueba final dentro de SketchUp 2025 y OpenCutList 7.1.0.

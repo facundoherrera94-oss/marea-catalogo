@@ -1,0 +1,22 @@
+MAREA 0.20.0 — RESERVA PARA GOLA DE MELAMINA
+
+Instalar el RBZ y reiniciar SketchUp.
+En Manijas y perfiles de agarre, elegir Gola de melamina · reservar espacio.
+Reserva predeterminada: 25 mm; sugerencias 25 y 30; admite medidas personalizadas entre 15 y 100 mm.
+Se descuenta esa reserva de la altura del frente, adicionalmente a las luces ya configuradas.
+Ejemplo: reserva 25 mm y luz entre frentes 2 mm dejan una separación visual de 27 mm.
+En cajoneras: elegir arriba, entre cajones o arriba y entre cajones.
+Las cajas de los cajones se acortan en altura cuando hace falta, conservando la reserva superior.
+Las alturas fijas de frente también reciben este descuento; las alturas automáticas se reparten primero.
+En puertas elevables se reserva abajo; en las otras batientes, arriba.
+Disponible también en Completar espacio y conservado en las plantillas de módulos.
+
+Esta opción reserva el hueco en los frentes. No dibuja ni agrega al despiece una pieza de melamina para el perfil.
+La pieza del perfil, sus apoyos, retiros y el espacio interior para los dedos deben diseñarse por separado.
+No cambia automáticamente techos, fajas, estantes ni otros elementos estructurales.
+Las dimensiones recalculadas de frentes y cajas se usan en el modelo y en OpenCutList.
+Las corredizas Classic mantienen su sistema de perfiles y manijas propio.
+
+Comprobaciones: 108 verificaciones nuevas de medidas, ubicación, cajones y ausencia de perfiles añadidos;
+regresión de Details y comprobación de campos/payload de ambas interfaces en DOM simulado.
+Pendiente prueba final dentro de SketchUp 2025.

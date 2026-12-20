@@ -1,0 +1,42 @@
+MAREA 0.6.0 — BARRALES EURO OVO
+
+En cada columna, elegir Sin barral / Simple / Doble.
+Seleccionar acabado anodizado o negro. La sección exterior publicada por Euro
+es 14 x 31 mm y la barra comercial es de 3000 mm.
+
+Ingresar DESCUENTO TOTAL de los dos soportes, medido/verificado para el herraje
+usado. No viene predefinido porque la ficha consultada no informa ese descuento.
+Largo de corte = ancho libre de columna - descuento total.
+El generador reparte ese descuento por igual en ambos extremos.
+
+Las alturas se miden desde el suelo del módulo al EJE del barral.
+Cero en altura superior = 100 mm bajo el techo interior o la baulera.
+Cero en altura inferior = punto medio entre piso interior y eje superior.
+Cero en profundidad = centro de la profundidad útil (respeta reserva Classic).
+Para ver los largos: Cargar / actualizar lista de piezas.
+
+Por barral: dos soportes laterales SLO / SLON. Soporte central SCO / SCON
+opcional: siempre, nunca o automático si el corte SUPERA el umbral indicado.
+1000 mm es un valor de trabajo editable, NO un límite certificado por Euro.
+El central requiere una placa horizontal superior sobre su posición.
+Se representa como un símbolo junto al eje; no representa una medida de catálogo
+ni confirma el alcance o la fijación del soporte real. Verificar montaje y caída.
+No hay cálculo de cargas, flecha, espacio para ropa o accesibilidad de perchas.
+Se detecta intersección con placas en la zona del barral y apoyos laterales.
+
+Barrales y Soportes barral tienen etiquetas independientes. Se incluyen en
+Mostrar herrajes y se ocultan con Mostrar placas. Generar accesorios debe estar
+activado para incluirlos en el modelo y en OpenCutList.
+OpenCutList los recibe como ACCESORIOS: el nombre del barral incluye el corte
+y la referencia comercial de 3000 mm. No genera optimización de barras ni
+cantidad de barras comerciales de compra. Cada barral cortado cuenta como una
+unidad; los soportes son unidades separadas. El perfil es un sólido ovalado
+esquemático y no sirve para calcular peso o mecanizado del tubo real.
+
+Referencias oficiales consultadas:
+https://grupoeurosa.com/ar/producto/perfil-oval
+https://admin.grupoeurosa.com/wp-content/uploads/2025/07/ESQ_OVO_01.png
+
+Instalar RBZ desde Administrador de extensiones y reiniciar SketchUp.
+Los módulos previos mantienen Sin barral hasta activarlo al editarlos.
+La versión 0.7.0 incluye baulera corrida y dividida; ver ayuda.html.

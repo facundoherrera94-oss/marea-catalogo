@@ -75,6 +75,11 @@ t = cambiar(t, [("await fetch('/api/control/movements'", "await top.fetch('/api/
                 ("Conexión con la planilla</h3>", "Conexión con la planilla (Control Marea)</h3>")], 'movement-sync.js')
 (a / 'movement-sync.js').write_text(t)
 
+t = (a / 'catalog-link.js').read_text()
+t = cambiar(t, [("document.getElementById('centralImport').onclick=()=>window.open('/','_blank')",
+                 f"document.getElementById('centralImport').onclick=()=>window.open('{PRE}catalogo/','_blank')")], 'catalog-link.js')
+(a / 'catalog-link.js').write_text(t)
+
 for nombre in ['app.html']:
     t = (a / nombre).read_text().replace('/control-assets/', ASSETS)
     (a / nombre).write_text(t)

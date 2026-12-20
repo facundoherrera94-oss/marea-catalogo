@@ -1,0 +1,63 @@
+MAREA 0.20.0 — IMÁN PRECISO
+
+Instalar Marea_Modulos_0.20.0.rbz desde el Administrador de extensiones y reiniciar SketchUp.
+La herramienta está integrada en Marea. No requiere instalar un segundo plugin.
+
+MOVER UN MÓDULO
+1. Seleccionar un módulo Marea completo, fuera de la edición de grupos.
+2. Pulsar Imán preciso · Ubicar módulo en la barra Marea.
+3. Elegir el tipo de encastre en el panel.
+4. Apuntar al destino y hacer clic para fijarlo. Todavía no se modifica el modelo.
+5. Ajustar alineación, giro, separación y desplazamiento. El destino queda fijo.
+6. Pulsar Aplicar posición. Ctrl+Z deshace la colocación en un solo paso.
+Cerrar el panel o pulsar Esc cancela sin mover el módulo.
+Elegir otro destino libera la referencia para tomar una nueva.
+Mover libremente abre la herramienta anterior con sus controles R, M, W y altura.
+Al crear un módulo nuevo aparece también este panel, con posibilidad de mover libremente.
+
+MODOS
+A la izquierda / derecha: contacto con el costado del grupo o componente elegido.
+Delante / detrás: contacto con el frente o fondo de la referencia.
+Sobre zócalo: la base real de placas/patas apoya en la parte superior del zócalo.
+  El clic fija el centro lateral del mueble; frente/centro/fondo controla la profundidad.
+  Se pueden ubicar sucesivamente varios módulos sobre un zócalo grande.
+Sobre piso / superficie horizontal: clic sobre la cara exacta donde apoyar.
+Piso del modelo Z=0: permite colocar aunque no haya geometría de piso dibujada.
+Bajo techo / superficie horizontal: clic en la cara inferior donde apoyar el techo del mueble.
+Contra pared / cara vertical: clic en la cara de la pared desde el lado de colocación.
+  Se conserva la altura inicial del módulo más el desplazamiento en altura.
+
+REFERENCIAS
+Módulo o grupo completo: usa el primer módulo Marea del recorrido apuntado;
+si es un objeto externo, usa el grupo/componente exterior.
+Componente interno apuntado: toma el contenedor más interno; sirve para un elemento dentro de un ambiente agrupado.
+Los costados de componentes externos siguen sus ejes locales, no la izquierda/derecha de la pantalla.
+El destino puede estar girado en planta y escalado ortogonalmente.
+Los modos de costado requieren un grupo/componente vertical con ejes ortogonales.
+Para paredes, pisos y techos se pueden usar caras sueltas o dentro de grupos.
+
+ALINEACIÓN
+Para costados: borde inicial = frente, borde final = fondo.
+Para delante/detrás: borde inicial = izquierda, borde final = derecha.
+Alineación vertical: bases, centros o partes superiores.
+Orientación: alinear con destino o conservar la del módulo, con giro adicional de 0/90/180/270°.
+Separación positiva: deja esa luz entre el módulo y el apoyo.
+Desplazamiento paralelo: recorre el borde de contacto sin modificar la luz.
+En piso/techo el desplazamiento paralelo sigue X global; el clic centra el mueble en planta.
+En zócalo el desplazamiento paralelo recorre el ancho del zócalo.
+
+CÁLCULO Y LÍMITES
+Para Marea se usan placas cerradas y patas, incluyendo ajustes por pieza.
+No se toman manijas ni pistones como superficie de encastre.
+Las modificaciones manuales internas de un módulo Marea no reemplazan sus parámetros de cálculo.
+Los componentes externos se toman por su caja envolvente; elementos irregulares pueden dejar huecos.
+Pisos y techos deben ser horizontales; paredes, verticales. No inclina el módulo.
+El módulo móvil debe ser Marea, sin escalar, reflejar ni inclinar y estar en el nivel principal.
+No detecta choques con terceros, huecos de una superficie ni comprueba que toda la base quede sustentada.
+No cambia piezas, materiales, dimensiones ni la configuración del mueble; solamente su ubicación y giro.
+
+VERIFICACIÓN
+34592 verificaciones del cálculo de contacto/alineación con giros, luces y distintos apoyos.
+Pruebas de regresión de puertas, pistones y contenido de vanos completadas.
+Interfaz probada en Chromium. Protección de Aplicar probada con una API de SketchUp simulada.
+La selección de caras y el movimiento dentro de SketchUp 2025 requieren prueba final en Windows.

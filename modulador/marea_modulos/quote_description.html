@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es-AR"><meta charset="utf-8"><title>Descripción del trabajo</title>
+<style>
+*{box-sizing:border-box}body{font:16px "Segoe UI",sans-serif;color:#392f28;background:#fcfaf6;margin:22px;display:flex;flex-direction:column;gap:12px;height:calc(100vh - 44px)}label{font-size:22px;font-weight:600}p{margin:0}textarea{font:inherit;line-height:1.5;width:100%;flex:1;min-height:100px;padding:12px;border:1px solid #aa9c8b;border-radius:6px}button{border:0;border-radius:6px;padding:10px 16px;background:#49392d;color:white;font:inherit;cursor:pointer}footer{display:flex;align-items:center;gap:12px}
+</style>
+<label for="description">Descripción del trabajo</label><p>Podés ajustar el texto antes de pegarlo en el presupuesto.</p>
+<textarea id="description"></textarea><footer><button id="copy" disabled>Copiar descripción</button><button id="export" type="button" hidden>Guardar archivo para Control</button><span role="status" id="status"></span></footer>
+<script src="quote_description.js"></script>
+<script>
+const area=document.getElementById('description'), button=document.getElementById('copy'), statusLabel=document.getElementById('status');
+const exportButton=document.getElementById('export');
+function loadQuote(rows,canExport){area.value=describeJob(rows);button.disabled=!area.value.trim();exportButton.hidden=!canExport;}
+exportButton.onclick=()=>sketchup.export_marea(area.value);
+function mareaExported(){statusLabel.textContent='Archivo guardado. Abrí Presupuestador → Importar desde SketchUp en Marea Control.';}
+area.oninput=()=>{button.disabled=!area.value.trim();statusLabel.textContent=''};
+button.onclick=async()=>{
+  area.focus();area.select();
+  try{
+    if(!document.execCommand('copy')) await navigator.clipboard.writeText(area.value);
+    statusLabel.textContent='Descripción copiada.';
+  }catch(error){statusLabel.textContent='Presioná Ctrl+C para copiar el texto seleccionado.'}
+};
+window.addEventListener('DOMContentLoaded',()=>sketchup.ready());
+</script></html>

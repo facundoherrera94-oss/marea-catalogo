@@ -1,0 +1,24 @@
+Marea Módulos 0.5.0 — 22/09/2026
+Código propio. Sin librerías ni assets de plugins comerciales.
+
+Referencias técnicas consultadas:
+https://ruby.sketchup.com/UI/HtmlDialog.html
+https://ruby.sketchup.com/Sketchup/ComponentInstance.html
+https://docs.opencutlist.org/features/applying-materials
+https://github.com/lairdubois/lairdubois-opencutlist-sketchup-extension/blob/v7.1.0/src/ladb_opencutlist/ruby/model/attributes/material_attributes.rb
+https://github.com/lairdubois/lairdubois-opencutlist-sketchup-extension/blob/v7.1.0/src/ladb_opencutlist/ruby/plugin.rb
+
+No se incluye código fuente de OpenCutList. Solo se escriben los atributos de material que lee su versión 7.1.0. Si se actualiza OpenCutList, se debe volver a verificar esta compatibilidad.
+
+Validación: sintaxis Ruby y JavaScript; comprobaciones del motor de piezas en Ruby 3.3. No ejecutado dentro de SketchUp, no verificada la lista real de OpenCutList ni la interfaz en Chromium. Formulario verificado con DOM simulado (jsdom).
+
+Versión 0.5.0: construcción configurable; fondos, fajas, paneles opcionales, zócalo y patas. Verificados 9784 controles del motor y campos condicionales del formulario con jsdom. Las patas son referencias geométricas, sin especificaciones de fabricante ni cálculo de carga.
+
+0.5.0: puertas batientes embutidas/superpuestas, mano de apertura para hoja única, luces independientes por columna y cantos personalizados por nombre de pieza. Sin modelos de catálogo ni animación. Comprobados cálculo y formulario; pendiente prueba de esta versión en SketchUp real.
+
+Euro Classic — consulta 23/09/2026:
+https://www.grupoeurosa.com/ar/producto/cl150
+https://www.dropbox.com/scl/fi/kdo9fc0d5yxja2qqdjtv3/INS_CLASSIC_01.pdf?rlkey=dqw50z2ff7ifxtpxnlldamed8&raw=1
+Fuente: instructivo enlazado por el fabricante en su web. Páginas 2-3 (D, E, F): reserva 71,8 mm; guías ancho correspondiente menos 2 mm; manijas altura menor menos 30 mm; placa dos hojas ancho medio/2 menos 26, tres hojas ancho medio/3 menos 30; altura placa altura menor menos 30. El plugin aplica el caso de vano rectangular del módulo.
+Esquemas del fabricante: GSCL 71,8 x 28 mm; GICL 39 x 5,4 mm; MCL18 30,7 mm y proyección 18,4 mm. Secciones, grosores de paredes, posiciones de ruedas/patines y ubicación vertical de las hojas son esquemáticos en el plugin. No aptos para extraer perforaciones de producción.
+Validación 0.5.0: 21436 comprobaciones del motor, regresión de versiones anteriores, ejemplo de corte del instructivo, kits, conteos, límites de dimensiones y ausencia de solapamientos entre paneles. Interfaz probada con DOM simulado. Pendiente ejecución real de esta actualización en SketchUp/OpenCutList.
