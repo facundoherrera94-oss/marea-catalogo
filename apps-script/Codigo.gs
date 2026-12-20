@@ -1,7 +1,7 @@
 /**
  * MAREA Control · guardado en Google Drive
  *
- * Este programa corre en la cuenta de Google del dueño (gratis) y guarda todos
+ * Este programa corre en la cuenta de Google de MAREA (gratis) y guarda todos
  * los datos de MAREA Control en la carpeta "MAREA Datos" de su Drive:
  *   - marea-datos.json      → la versión actual de todos los datos
  *   - Respaldos/            → una copia por día (se guardan los últimos 90 días)
