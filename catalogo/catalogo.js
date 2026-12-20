@@ -31,6 +31,7 @@ function pintar(){
   lista('#listaCategorias',items.map(i=>i.category));lista('#listaUnidades',items.map(i=>i.unit));lista('#listaProveedores',provs);
   const auto=items.filter(i=>i.autoPrice&&!i.archived&&/^https?:\/\//.test(i.url||'')).length;
   $('#autoTexto').textContent=auto+' artículos se actualizan solos todos los días desde el enlace del proveedor.';
+  const faltan=sinAuto();$('#activarTodos').hidden=!faltan.length;$('#activarTodos').textContent='Activar en '+faltan.length+' artículos con enlace';
   pintarLista();
 }
 
@@ -110,6 +111,14 @@ $('#cerrar').onclick=$('#cancelar').onclick=()=>$('#ficha').close();
 $('#nuevo').onclick=()=>abrir(null);
 
 // ───── precios automáticos ─────
+const COMPATIBLE=/^https?:\/\/(www\.)?robertogentile\.com\.ar\//;
+const sinAuto=()=>items.filter(i=>!i.archived&&!i.autoPrice&&COMPATIBLE.test(i.url||''));
+$('#activarTodos').onclick=async()=>{const lista=sinAuto();if(!lista.length)return;
+  if(!confirm('Se va a activar "Actualizar el precio solo" en '+lista.length+' artículos que tienen enlace a Roberto Gentile. Su precio pasará a ser el de la página del proveedor. ¿Continuar?'))return;
+  const b=$('#activarTodos');b.disabled=true;let n=0;
+  try{for(const i of lista){b.textContent='Activando '+(++n)+' de '+lista.length+'…';await guardar(Object.assign({},i,{autoPrice:true}),false)}
+    aviso('Listo: '+lista.length+' artículos activados. Ahora consulto sus precios.');$('#autoBtn').click()}
+  catch(e){aviso(e.message)}finally{b.disabled=false;pintar()}};
 $('#autoBtn').onclick=async()=>{const b=$('#autoBtn');b.disabled=true;b.textContent='Consultando…';
   try{let total=0,fallas=[];for(let n=0;n<10;n++){const d=await api('/api/auto-prices',{method:'POST',body:JSON.stringify({maximo:40})});total+=d.actualizados;fallas=fallas.concat(d.fallas||[]);if(!d.remaining)break}
     await cargar();aviso(total+' precios cambiaron.'+(fallas.length?' No se pudo leer: '+fallas.map(f=>f.name).join(', '):' Los ya consultados hoy no se repiten.'))}
