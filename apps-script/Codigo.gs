@@ -29,6 +29,7 @@ function configurar() {
   if (!props.getProperty('CLAVE')) props.setProperty('CLAVE', Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''));
   if (!props.getProperty('DESDE')) props.setProperty('DESDE', new Date().toISOString());
   const corregidas = corregirFechas(); // arregla fechas corridas un día en la hoja Movimientos
+  rellenarDetalles(); // detalle vacío → categoría, y actualiza la Vista Simple
   // Respaldo diario aunque nadie abra la app.
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'respaldoDiario')) {
     ScriptApp.newTrigger('respaldoDiario').timeBased().everyDays(1).atHour(3).create();
@@ -158,6 +159,7 @@ function movimientos_(correr, colaDelNavegador) {
   const enPlanilla = new Set(ultima > 1 ? hoja.getRange(2, 8, ultima - 1, 1).getValues().map(r => String(r[0])) : []);
   const desde = props.getProperty('DESDE') || '';
   const entries = [], errors = [];
+  let nuevos = 0;
   const lock = correr ? LockService.getScriptLock() : null;
   if (lock) lock.waitLock(20000);
   try {
@@ -170,16 +172,23 @@ function movimientos_(correr, colaDelNavegador) {
         const tipo = String(m.tipo || '').toUpperCase() === 'INGRESO' ? 'Ingreso' : 'Egreso';
         const [a, mes, d] = String(m.fecha).split('-').map(Number);
         const monto = Number(m.monto) || 0;
+        // Igual que la app anterior: sin detalle, usa proveedor o categoría (en mayúsculas).
+        const detalle = String(m.descripcion || m.proveedor || m.categoria || '').trim().toUpperCase();
         hoja.insertRowBefore(2);
         if (hoja.getLastRow() >= 3) hoja.getRange(3, 1, 1, 9).copyFormatToRange(hoja, 1, 9, 2, 2);
-        hoja.getRange(2, 1, 1, 9).setValues([[new Date(a, mes - 1, d, 12), String(m.fecha).slice(0, 7), tipo, m.categoria || '', m.descripcion || '', m.proveedor || '', monto, m.id,
+        hoja.getRange(2, 1, 1, 9).setValues([[new Date(a, mes - 1, d, 12), String(m.fecha).slice(0, 7), tipo, m.categoria || '', detalle, m.proveedor || '', monto, m.id,
           JSON.stringify([m.fecha, tipo, m.categoria || '', m.descripcion || '', m.proveedor || '', monto])]]);
         hoja.getRange(2, 2).setNumberFormat('@').setValue(String(m.fecha).slice(0, 7));
         enPlanilla.add(String(m.id));
+        nuevos++;
         entries.push({ id: m.id, status: 'confirmed' });
       } catch (err) { errors.push({ id: m.id, error: String(err.message || err) }); }
     }
     if (correr) SpreadsheetApp.flush();
+    if (nuevos) {
+      try { refrescarVistaSimple_(hoja.getParent()); }
+      catch (err) { console.warn('Vista Simple: ' + (err.message || err)); }
+    }
   } finally { if (lock) lock.releaseLock(); }
   return { status: 200, body: { entries, errors } };
 }
@@ -365,4 +374,156 @@ function corregirFechas() {
   });
   if (n) hoja.getRange(2, 1, col.length, 1).setValues(col);
   return n;
+}
+
+// ───────── detalle vacío y Vista Simple ─────────
+// Movimientos sin detalle: completa con proveedor o categoría (en mayúsculas).
+// Nunca toca un detalle que ya está escrito.
+function rellenarDetalles() {
+  const ss = SpreadsheetApp.openById(PLANILLA_ID), hoja = ss.getSheetByName(HOJA_MOVIMIENTOS);
+  const ultima = hoja.getLastRow();
+  let n = 0;
+  if (ultima >= 2) {
+    const filas = hoja.getRange(2, 4, ultima - 1, 3).getValues(); // D categoría, E detalle, F proveedor
+    const col = filas.map(f => {
+      if (String(f[1]).trim()) return [f[1]];
+      const nuevo = String(f[2] || f[0] || '').trim().toUpperCase();
+      if (nuevo) n++;
+      return [nuevo];
+    });
+    if (n) hoja.getRange(2, 5, col.length, 1).setValues(col);
+  }
+  refrescarVistaSimple_(ss);
+  return n;
+}
+
+// Copia del refresco de la hoja "Vista Simple" del script de la planilla, para que
+// se actualice apenas llega un movimiento desde MAREA Control.
+const VS_TZ = 'America/Argentina/Buenos_Aires';
+const VS_VERDE = '#2D4A3E', VS_TERRA = '#A1543F', VS_DORADO = '#C8A96E';
+const VS_FONDO = '#FAF7F0', VS_CLARO = '#F1EBDD', VS_GRIS = '#8a8174';
+
+function leerMovimientosVS_(ss) {
+  const hoja = ss.getSheetByName(HOJA_MOVIMIENTOS);
+  const n = hoja.getLastRow() - 1;
+  if (n < 1) return [];
+  return hoja.getRange(2, 1, n, 7).getValues().map(r => {
+    let fecha = r[0];
+    if (!(fecha instanceof Date)) {
+      const m = String(fecha).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      fecha = m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+    }
+    let periodo = r[1];
+    periodo = (periodo instanceof Date) ? Utilities.formatDate(periodo, VS_TZ, 'yyyy-MM') : String(periodo).trim();
+    return {
+      fecha: fecha, periodo: periodo,
+      tipo: String(r[2]).trim().toLowerCase(),
+      categoria: String(r[3]).trim(),
+      descripcion: String(r[4]).trim(),
+      monto: Math.round(Number(r[6]) || 0)
+    };
+  }).filter(m => m.monto > 0 && m.fecha);
+}
+
+function refrescarVistaSimple_(ss) {
+  const h = ss.getSheetByName('Vista Simple');
+  if (!h) return;
+  let mes = h.getRange('C4').getValue();
+  mes = (mes instanceof Date) ? Utilities.formatDate(mes, VS_TZ, 'yyyy-MM') : String(mes).trim();
+  let dia = h.getRange('G4').getValue();
+  if (!(dia instanceof Date)) dia = null;
+
+  const todos = leerMovimientosVS_(ss);
+  const movs = todos.filter(m => {
+    if (m.periodo !== mes) return false;
+    if (dia && (m.fecha.getDate() !== dia.getDate() || m.fecha.getMonth() !== dia.getMonth() ||
+                m.fecha.getFullYear() !== dia.getFullYear())) return false;
+    return true;
+  });
+  const orden = (a, b) => a.fecha - b.fecha;
+  const ingresos = movs.filter(m => m.tipo === 'ingreso').sort(orden);
+  const egresos = movs.filter(m => m.tipo === 'egreso').sort(orden);
+
+  // Totales siempre del mes completo (aunque haya filtro de día)
+  const delMes = todos.filter(m => m.periodo === mes);
+  const suma = arr => arr.reduce((s, m) => s + m.monto, 0);
+  const totIng = suma(delMes.filter(m => m.tipo === 'ingreso'));
+  const totEgr = suma(delMes.filter(m => m.tipo === 'egreso'));
+  const retFacu = suma(delMes.filter(m => m.categoria === 'Retiro socio (Facu)'));
+  const retDaniel = suma(delMes.filter(m => m.categoria === 'Retiro socio (Daniel)'));
+  const resMes = suma(delMes.filter(m => m.categoria === 'Aporte a reserva')) -
+                 suma(delMes.filter(m => m.categoria === 'Retiro de reserva'));
+  const resTotal = suma(todos.filter(m => m.categoria === 'Aporte a reserva')) -
+                   suma(todos.filter(m => m.categoria === 'Retiro de reserva'));
+
+  // Limpiar zona de datos (de la fila 6 para abajo)
+  const ultima = Math.max(h.getLastRow() + 5, 100);
+  const zona = h.getRange(6, 2, ultima - 5, 10);
+  zona.clear();
+  zona.setBackground(VS_FONDO).setFontFamily('Arial');
+
+  const tituloDia = dia ? ' — ' + Utilities.formatDate(dia, VS_TZ, 'dd/MM') : '';
+  h.getRange('B6:D6').merge().setValue('ENTRA  💵  (INGRESOS)' + tituloDia)
+    .setBackground(VS_VERDE).setFontColor('#ffffff').setFontWeight('bold')
+    .setFontSize(13).setHorizontalAlignment('center').setVerticalAlignment('middle');
+  h.getRange('F6:H6').merge().setValue('SALE  🔻  (EGRESOS)' + tituloDia)
+    .setBackground(VS_TERRA).setFontColor('#ffffff').setFontWeight('bold')
+    .setFontSize(13).setHorizontalAlignment('center').setVerticalAlignment('middle');
+  h.setRowHeight(6, 32);
+
+  h.getRange('B7').setValue('FECHA'); h.getRange('C7').setValue('QUÉ FUE'); h.getRange('D7').setValue('CUÁNTO');
+  h.getRange('F7').setValue('FECHA'); h.getRange('G7').setValue('QUÉ FUE'); h.getRange('H7').setValue('CUÁNTO');
+  h.getRange('B7:H7').setFontWeight('bold').setFontColor('#6b6354').setFontSize(10);
+  h.getRange('B7:D7').setBorder(false, false, true, false, false, false, VS_VERDE, SpreadsheetApp.BorderStyle.SOLID);
+  h.getRange('F7:H7').setBorder(false, false, true, false, false, false, VS_TERRA, SpreadsheetApp.BorderStyle.SOLID);
+
+  const escribirLista = (lista, col) => {
+    if (lista.length === 0) {
+      h.getRange(8, col + 1).setValue('— nada cargado —').setFontColor(VS_GRIS).setFontStyle('italic');
+      return 8;
+    }
+    const filas = lista.map(m => [m.fecha, m.descripcion, m.monto]);
+    h.getRange(8, col, filas.length, 3).setValues(filas).setFontSize(11).setFontColor('#3a3326');
+    h.getRange(8, col, filas.length, 1).setNumberFormat('dd/mm');
+    h.getRange(8, col + 2, filas.length, 1).setNumberFormat('$#,##0').setHorizontalAlignment('right');
+    for (let i = 0; i < filas.length; i++) {
+      if (i % 2 === 1) h.getRange(8 + i, col, 1, 3).setBackground(VS_CLARO);
+    }
+    const rTot = 8 + filas.length;
+    h.getRange(rTot, col + 1).setValue('TOTAL').setFontWeight('bold').setFontSize(11);
+    h.getRange(rTot, col + 2).setValue(suma(lista)).setNumberFormat('$#,##0')
+      .setFontWeight('bold').setFontSize(12).setHorizontalAlignment('right');
+    h.getRange(rTot, col, 1, 3).setBorder(true, false, false, false, false, false, '#6b6354', SpreadsheetApp.BorderStyle.SOLID);
+    return rTot;
+  };
+  escribirLista(ingresos, 2);  // columnas B-C-D
+  escribirLista(egresos, 6);   // columnas F-G-H
+
+  h.getRange('J6:K6').merge().setValue('RESUMEN DE ' + mes)
+    .setBackground(VS_DORADO).setFontColor('#3a3326').setFontWeight('bold')
+    .setFontSize(12).setHorizontalAlignment('center').setVerticalAlignment('middle');
+  const filasResumen = [
+    ['Entró en total', totIng, false],
+    ['Salió en total', totEgr, false],
+    ['QUEDA', totIng - totEgr, true],
+    ['', null, false],
+    ['Retiró Facu', retFacu, false],
+    ['Retiró Daniel', retDaniel, false],
+    ['Guardado en reserva este mes', resMes, false],
+    ['', null, false],
+    ['RESERVA TOTAL (todo lo ahorrado)', resTotal, true]
+  ];
+  filasResumen.forEach((fila, i) => {
+    const r = 7 + i;
+    h.getRange(r, 10).setValue(fila[0]).setFontSize(11).setFontColor('#3a3326').setWrap(true);
+    if (fila[1] !== null) {
+      h.getRange(r, 11).setValue(fila[1]).setNumberFormat('$#,##0')
+        .setFontSize(fila[2] ? 15 : 12).setHorizontalAlignment('right');
+    }
+    if (fila[2]) {
+      h.getRange(r, 10, 1, 2).setBackground(VS_CLARO).setFontWeight('bold');
+      h.getRange(r, 11).setFontColor(fila[1] >= 0 ? VS_VERDE : VS_TERRA);
+    }
+  });
+  h.getRange('J6:K15').setBorder(true, true, true, true, false, false, VS_DORADO, SpreadsheetApp.BorderStyle.SOLID);
 }
