@@ -172,8 +172,8 @@ function movimientos_(correr, colaDelNavegador) {
         const tipo = String(m.tipo || '').toUpperCase() === 'INGRESO' ? 'Ingreso' : 'Egreso';
         const [a, mes, d] = String(m.fecha).split('-').map(Number);
         const monto = Number(m.monto) || 0;
-        // Igual que la app anterior: sin detalle, usa proveedor o categoría (en mayúsculas).
-        const detalle = String(m.descripcion || m.proveedor || m.categoria || '').trim().toUpperCase();
+        // Sin detalle, usa la categoría (en mayúsculas).
+        const detalle = String(m.descripcion || m.categoria || '').trim().toUpperCase();
         hoja.insertRowBefore(2);
         if (hoja.getLastRow() >= 3) hoja.getRange(3, 1, 1, 9).copyFormatToRange(hoja, 1, 9, 2, 2);
         hoja.getRange(2, 1, 1, 9).setValues([[new Date(a, mes - 1, d, 12), String(m.fecha).slice(0, 7), tipo, m.categoria || '', detalle, m.proveedor || '', monto, m.id,
@@ -377,7 +377,7 @@ function corregirFechas() {
 }
 
 // ───────── detalle vacío y Vista Simple ─────────
-// Movimientos sin detalle: completa con proveedor o categoría (en mayúsculas).
+// Movimientos sin detalle: completa con la categoría (en mayúsculas).
 // Nunca toca un detalle que ya está escrito.
 function rellenarDetalles() {
   const ss = SpreadsheetApp.openById(PLANILLA_ID), hoja = ss.getSheetByName(HOJA_MOVIMIENTOS);
@@ -387,7 +387,7 @@ function rellenarDetalles() {
     const filas = hoja.getRange(2, 4, ultima - 1, 3).getValues(); // D categoría, E detalle, F proveedor
     const col = filas.map(f => {
       if (String(f[1]).trim()) return [f[1]];
-      const nuevo = String(f[2] || f[0] || '').trim().toUpperCase();
+      const nuevo = String(f[0] || '').trim().toUpperCase();
       if (nuevo) n++;
       return [nuevo];
     });
